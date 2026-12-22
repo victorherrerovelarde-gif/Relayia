@@ -42,11 +42,11 @@ export function providerConfig(provider: ProviderName): ProviderConfig {
   };
   switch (provider) {
     case "openai":
-      return { ...common, apiKey: requiredConfig("OPENAI_API_KEY"), model: process.env.OPENAI_MODEL || "gpt-4.1-mini" };
+      return { ...common, apiKey: requiredConfig("OPENAI_API_KEY"), model: process.env.OPENAI_MODEL || "gpt-6.2-sol" };
     case "anthropic":
-      return { ...common, apiKey: requiredConfig("ANTHROPIC_API_KEY"), model: process.env.ANTHROPIC_MODEL || "claude-3-7-sonnet-latest" };
+      return { ...common, apiKey: requiredConfig("ANTHROPIC_API_KEY"), model: process.env.ANTHROPIC_MODEL || "claude-sonnet-5-6" };
     case "google":
-      return { ...common, apiKey: requiredConfig("GEMINI_API_KEY"), model: process.env.GEMINI_MODEL || "gemini-2.5-flash" };
+      return { ...common, apiKey: requiredConfig("GEMINI_API_KEY"), model: process.env.GEMINI_MODEL || "gemini-3.8-flash" };
   }
 }
 
