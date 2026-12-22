@@ -39,9 +39,9 @@ const server = createServer(async (req, res) => {
     const ready = configuredProviders();
     return send(res, 200, {
       providers: [
-        { id: "openai", ready: ready.includes("openai"), model: process.env.OPENAI_MODEL || "gpt-4.1-mini" },
-        { id: "anthropic", ready: ready.includes("anthropic"), model: process.env.ANTHROPIC_MODEL || "claude-3-7-sonnet-latest" },
-        { id: "google", ready: ready.includes("google"), model: process.env.GEMINI_MODEL || "gemini-2.5-flash" }
+        { id: "openai", ready: ready.includes("openai"), model: process.env.OPENAI_MODEL || "gpt-6.2-sol" },
+        { id: "anthropic", ready: ready.includes("anthropic"), model: process.env.ANTHROPIC_MODEL || "claude-sonnet-5-6" },
+        { id: "google", ready: ready.includes("google"), model: process.env.GEMINI_MODEL || "gemini-3.8-flash" }
       ]
     });
   }
