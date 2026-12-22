@@ -1,10 +1,15 @@
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
+import { readFile } from "node:fs/promises";
 import { configuredProviders, type ProviderName } from "./providers.js";
 import { runDebate } from "./orchestrator.js";
 
 const allowed = new Set<ProviderName>(["openai", "anthropic", "google"]);
 const host = process.env.HOST || "127.0.0.1";
 const port = Math.max(1, Math.min(65535, Number(process.env.PORT) || 8787));
+if (!["127.0.0.1", "localhost", "::1"].includes(host)) {
+  throw new Error("This MVP is local-only. Public binding is disabled until authentication and tenant isolation are implemented.");
+}
+const indexHtml = readFile(new URL("../public/index.html", import.meta.url), "utf8");
 
 function send(res: ServerResponse, status: number, data: unknown): void {
   res.writeHead(status, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
@@ -22,6 +27,11 @@ async function readBody(req: IncomingMessage): Promise<any> {
 
 const server = createServer(async (req, res) => {
   const url = new URL(req.url || "/", `http://${host}:${port}`);
+  if (req.method === "GET" && url.pathname === "/") {
+    res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
+    res.end(await indexHtml);
+    return;
+  }
   if (req.method === "GET" && url.pathname === "/health") {
     return send(res, 200, { ok: true, service: "relayai", version: "2.0.0" });
   }
