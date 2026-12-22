@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#111114"><title>RELAYAI — AI collaboration</title>
+  <style>
+    :root{color-scheme:dark;font-family:Inter,ui-sans-serif,system-ui,sans-serif;background:#101014;color:#f5f5f7}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#39202a 0,transparent 55%),#101014}
+    main{max-width:980px;margin:auto;padding:36px 20px 70px}.brand{display:flex;align-items:center;gap:12px;margin-bottom:44px}
+    .mark{width:38px;height:38px;border:2px solid #f04455;border-radius:12px;display:grid;place-items:center;color:#ff5364;font-weight:900}
+    h1{font-size:19px;letter-spacing:.16em;margin:0}.sub{color:#9999a4;font-size:12px;letter-spacing:.12em;margin-top:4px}
+    .hero{margin-bottom:28px}.eyebrow{color:#ff6877;font-size:12px;letter-spacing:.15em;font-weight:700}
+    h2{font-size:clamp(30px,5vw,48px);line-height:1.04;max-width:650px;margin:12px 0}
+    p{color:#a7a7b2;line-height:1.6}.panel{background:#19191f;border:1px solid #303039;border-radius:18px;padding:22px;margin-top:18px}
+    label{display:block;font-size:13px;font-weight:650;margin-bottom:10px}textarea{width:100%;min-height:120px;resize:vertical;background:#101015;border:1px solid #383842;border-radius:12px;color:#fff;padding:14px;font:inherit;line-height:1.5}
+    .providers{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}.provider{border:1px solid #41414b;border-radius:999px;padding:9px 13px;color:#ddd;display:flex;gap:8px;align-items:center;font-size:13px}
+    .provider input{accent-color:#f04455}.provider small{color:#8e8e99}.controls{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+    select{background:#101015;color:#eee;border:1px solid #41414b;border-radius:9px;padding:10px}
+    button{border:0;border-radius:10px;padding:12px 18px;background:#ed4054;color:white;font-weight:750;cursor:pointer}
+    button:disabled{opacity:.5;cursor:wait}.status{font-size:13px;color:#a6a6b0}.results{display:grid;gap:12px;margin-top:18px}
+    .reply{background:#141419;border:1px solid #34343e;border-radius:12px;padding:16px}.replyhead{display:flex;justify-content:space-between;color:#ff8792;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em}.reply pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;color:#e8e8ed;line-height:1.6;margin:12px 0 0}
+    .error{color:#ff929d}.footer{font-size:12px;color:#777782;margin-top:24px}
+    @media(max-width:600px){main{padding:24px 14px 50px}.panel{padding:16px}}
+  </style>
+</head>
+<body><main>
+  <header class="brand"><div class="mark">R</div><div><h1>RELAYAI</h1><div class="sub">THE COLLABORATIVE AI WORKSPACE</div></div></header>
+  <section class="hero"><div class="eyebrow">MULTI-MODEL THINKING</div><h2>Una idea. Varios cerebros. Un mejor plan.</h2><p>Reúne distintos modelos, compara sus respuestas y deja que revisen el trabajo de los demás.</p></section>
+  <section class="panel">
+    <label for="prompt">¿En qué quieres que trabaje tu equipo de IAs?</label>
+    <textarea id="prompt" maxlength="4000" placeholder="Ej.: Diseñad un plan para validar una nueva aplicación con un presupuesto pequeño..."></textarea>
+    <div id="providers" class="providers"><span class="status">Comprobando proveedores…</span></div>
+    <div class="controls"><label for="rounds" style="margin:0">Rondas de revisión</label><select id="rounds"><option value="0">0 — respuestas independientes</option><option value="1" selected>1 — revisión cruzada</option><option value="2">2 — debate profundo</option></select><button id="run">Iniciar colaboración</button><span id="status" class="status" role="status"></span></div>
+  </section>
+  <section id="results" class="results" aria-live="polite"></section>
+  <div class="footer">MVP local. Las llamadas a modelos pueden generar costes en las cuentas API configuradas. No publiques este servidor: todavía no incluye cuentas, autenticación ni separación de usuarios.</div>
+</main>
+<script>
+const providersEl=document.querySelector("#providers"),statusEl=document.querySelector("#status"),resultsEl=document.querySelector("#results"),runBtn=document.querySelector("#run");
+async function loadProviders(){try{const r=await fetch("/v1/providers");const d=await r.json();providersEl.innerHTML="";for(const p of d.providers){const label=document.createElement("label");label.className="provider";const input=document.createElement("input");input.type="checkbox";input.value=p.id;input.checked=p.ready;input.disabled=!p.ready;const name=document.createElement("span");name.textContent=p.id==="google"?"Gemini":p.id==="anthropic"?"Claude":"ChatGPT / OpenAI";const small=document.createElement("small");small.textContent=p.ready?"listo":"sin configurar";label.append(input,name,small);providersEl.append(label)}}catch{providersEl.textContent="No se pudo consultar el servidor."}}
+runBtn.addEventListener("click",async()=>{const prompt=document.querySelector("#prompt").value.trim();const selected=[...providersEl.querySelectorAll("input:checked")].map(x=>x.value);if(!prompt){statusEl.textContent="Escribe primero un objetivo.";return}if(!selected.length){statusEl.textContent="Configura y selecciona al menos un proveedor.";return}runBtn.disabled=true;statusEl.textContent="Las IAs están trabajando…";resultsEl.replaceChildren();try{const r=await fetch("/v1/debates",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt,providers:selected,rounds:Number(document.querySelector("#rounds").value)})});const data=await r.json();if(!r.ok)throw new Error(data.error||"Error al iniciar el debate");for(const round of data.transcript){const heading=document.createElement("p");heading.textContent=(round.phase==="initial"?"RESPUESTAS INICIALES":"REVISIÓN CRUZADA")+" · RONDA "+round.round;resultsEl.append(heading);for(const reply of round.replies){const card=document.createElement("article");card.className="reply";const head=document.createElement("div");head.className="replyhead";const who=document.createElement("span");who.textContent=reply.provider+" · "+reply.model;const time=document.createElement("span");time.textContent=reply.durationMs+" ms";const text=document.createElement("pre");text.textContent=reply.text;head.append(who,time);card.append(head,text);resultsEl.append(card)}for(const error of round.errors){const p=document.createElement("p");p.className="error";p.textContent=error.provider+": "+error.message;resultsEl.append(p)}}statusEl.textContent="Colaboración terminada."}catch(e){statusEl.textContent=e.message||"Error inesperado"}finally{runBtn.disabled=false}});
+loadProviders();
+</script></body></html>
