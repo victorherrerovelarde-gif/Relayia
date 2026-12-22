@@ -4,13 +4,15 @@
   "private": true,
   "description": "A local-first collaborative multi-provider AI debate workspace",
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev": "tsx watch src/server.ts",
     "start": "node dist/server.js",
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "test": "node --import tsx --test src/**/*.test.ts"
+    "test": "node --import tsx --test src/test/*.test.ts"
   },
   "devDependencies": {
     "@types/node": "^22.15.0",
