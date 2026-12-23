@@ -151,7 +151,7 @@ const server = createServer(async (req, res) => {
     const historyMatch = url.pathname.match(/^\/api\/projects\/([0-9a-f-]+)\/history$/i);
     if (req.method === "GET" && historyMatch) {
       const projectId = historyMatch[1];
-      if (!getProject(userId, projectId)) { send(res, 404, { error: "Project not found" }); return; }
+      if (!projectId || !getProject(userId, projectId)) { send(res, 404, { error: "Project not found" }); return; }
       send(res, 200, { debates: listDebates(userId, projectId) }); return;
     }
 
@@ -161,7 +161,8 @@ const server = createServer(async (req, res) => {
       const projectId = typeof body.projectId === "string" ? body.projectId : ensureDefaultProject(userId);
       if (!getProject(userId, projectId)) { send(res, 404, { error: "Project not found" }); return; }
       const requested = Array.isArray(body.providers) ? body.providers : [];
-      const providers = [...new Set(requested.filter((p: unknown): p is ProviderName => typeof p === "string" && allowed.has(p as ProviderName)))].slice(0, 3);
+      const selectedProviders: ProviderName[] = requested.filter((p: unknown): p is ProviderName => typeof p === "string" && allowed.has(p as ProviderName));
+      const providers: ProviderName[] = [...new Set(selectedProviders)].slice(0, 3);
       if (!providers.length) { send(res, 400, { error: "Connect and select at least one provider." }); return; }
       const credentials = getCredentials(userId);
       const usable = providers.filter(provider => Boolean(credentials[provider]));
