@@ -5,7 +5,7 @@
   "description": "A local-first collaborative multi-provider AI debate workspace",
   "type": "module",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.18"
   },
   "scripts": {
     "dev": "tsx watch src/server.ts",
@@ -17,6 +17,10 @@
   "devDependencies": {
     "@types/node": "^22.15.0",
     "tsx": "^4.19.0",
-    "typescript": "^5.8.3"
+    "typescript": "^5.8.3",
+    "@types/better-sqlite3": "^7.6.13"
+  },
+  "dependencies": {
+    "better-sqlite3": "^12.2.0"
   }
 }
