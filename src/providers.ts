@@ -35,7 +35,7 @@ export function providerConfig(provider: ProviderName, userApiKey?: string): Pro
     case "openai":
       return { ...common, model: process.env.OPENAI_MODEL || "gpt-6.3-astra" };
     case "anthropic":
-      return { ...common, model: process.env.ANTHROPIC_MODEL || "claude-sonnet-5-6" };
+      return { ...common, model: process.env.ANTHROPIC_MODEL || "claude-opus-5-5" };
     case "google":
       return { ...common, model: process.env.GEMINI_MODEL || "gemini-3.8-flash" };
   }
@@ -84,10 +84,10 @@ export async function askProvider(provider: ProviderName, prompt: string, userAp
     text = (body.content ?? []).filter((part: any) => part.type === "text").map((part: any) => part.text).join("\n");
   } else {
     const body = await requestJson(
-      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(config.model)}:generateContent?key=${encodeURIComponent(config.apiKey)}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(config.model)}:generateContent`,
       {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "x-goog-api-key": config.apiKey },
         body: JSON.stringify({
           contents: [{ role: "user", parts: [{ text: prompt }] }],
           generationConfig: { maxOutputTokens: config.maxOutputTokens }
