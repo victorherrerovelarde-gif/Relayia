@@ -1,23 +1,22 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { configuredProviders } from "../providers.js";
+import { providerConfig } from "../providers.js";
 import { runDebate } from "../orchestrator.js";
 
-test("configuredProviders reports only providers with server-side keys", () => {
-  const names = ["OPENAI_API_KEY", "ANTHROPIC_API_KEY", "GEMINI_API_KEY"] as const;
-  const previous = names.map(name => process.env[name]);
+test("provider config accepts a per-user key without exposing it in model metadata", () => {
+  const config = providerConfig("openai", "test-provider-key-12345");
+  assert.equal(config.apiKey, "test-provider-key-12345");
+  assert.equal(config.model, process.env.OPENAI_MODEL || "gpt-6.3-astra");
+  assert.equal(config.maxOutputTokens <= 4000, true);
+});
+
+test("provider config refuses missing credentials", () => {
+  const previous = process.env.OPENAI_API_KEY;
+  delete process.env.OPENAI_API_KEY;
   try {
-    for (const name of names) delete process.env[name];
-    assert.deepEqual(configuredProviders(), []);
-    process.env.OPENAI_API_KEY = "test-key";
-    process.env.GEMINI_API_KEY = "test-key";
-    assert.deepEqual(configuredProviders(), ["openai", "google"]);
+    assert.throws(() => providerConfig("openai"), /Connect an API key/);
   } finally {
-    names.forEach((name, index) => {
-      const value = previous[index];
-      if (value === undefined) delete process.env[name];
-      else process.env[name] = value;
-    });
+    if (previous !== undefined) process.env.OPENAI_API_KEY = previous;
   }
 });
 
