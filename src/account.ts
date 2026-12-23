@@ -78,7 +78,8 @@ export function getProjectMemory(userId: string, projectId: string, limit = 16) 
 export function saveDebate(userId: string, projectId: string, prompt: string, transcript: unknown) {
   const id = newId(), createdAt = nowIso();
   const serialized = JSON.stringify(transcript);
-  db.transaction(() => {
+  db.exec("BEGIN");
+  try {
     db.prepare("INSERT INTO debates(id,user_id,project_id,prompt,transcript_json,created_at) VALUES(?,?,?,?,?,?)")
       .run(id,userId,projectId,prompt,serialized,createdAt);
     db.prepare("INSERT INTO memories(id,user_id,project_id,role,content,created_at) VALUES(?,?,?,?,?,?)")
@@ -88,7 +89,11 @@ export function saveDebate(userId: string, projectId: string, prompt: string, tr
       db.prepare("INSERT INTO memories(id,user_id,project_id,role,content,created_at) VALUES(?,?,?,?,?,?)")
         .run(newId(),userId,projectId,reply.provider,reply.text,createdAt);
     }
-  })();
+    db.exec("COMMIT");
+  } catch (error) {
+    db.exec("ROLLBACK");
+    throw error;
+  }
   return { id, createdAt };
 }
 
