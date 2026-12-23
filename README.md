@@ -1,95 +1,95 @@
-# RELAYAI 2.0
+# RELAYAI 2.1
 
-**The collaborative AI workspace** — a local-first foundation for multi-provider AI conversations, autonomous debate and shared project context.
+**A collaborative AI workspace** for multi-provider debates, persistent project memory and user-owned provider credentials.
 
-> Status: early MVP foundation. This repository starts from an empty repository. The first release is intentionally local-first and uses provider API keys configured on the server. Multi-user accounts, encrypted per-user credential storage, official account authorization flows and persistent shared memory are planned milestones, not yet implemented.
+## Implemented in this branch
 
-## What works in this foundation
-
-- OpenAI Responses API, Anthropic Messages API and Google Gemini generateContent adapters.
-- Parallel first-pass responses, followed by bounded cross-review rounds.
-- Hard limits on provider count, debate rounds, input size and output tokens.
-- Provider errors are isolated: one unavailable provider does not cancel the others.
-- Health endpoint and provider readiness status.
-- TypeScript strict mode and GitHub Actions checks.
+- Email/password accounts with scrypt password hashes and server-side sessions.
+- SQLite persistence for users, sessions, projects, debate transcripts and project memory.
+- Per-user OpenAI, Anthropic and Gemini API credentials encrypted with AES-256-GCM.
+- Provider adapters for OpenAI Responses, Anthropic Messages and Gemini generateContent.
+- Parallel first responses, bounded cross-review rounds and project context injection.
+- Browser interface for account creation, provider connection, projects and AI debates.
+- Local-only server binding, same-origin checks, HttpOnly/SameSite cookies, login rate limits and request-size limits.
+- GitHub Actions typecheck, build and test workflow.
 
 ## Requirements
 
-- Node.js 22+
-- At least one provider API key: `OPENAI_API_KEY`, `ANTHROPIC_API_KEY` or `GEMINI_API_KEY`.
+- Node.js 22.18 or newer.
+- One or more API keys from the provider's developer console.
+- A private 32-byte encryption key for the credential vault.
 
-API usage is billed separately by each provider. A ChatGPT, Claude or Gemini consumer subscription does not automatically include API credits. Never paste secrets into chat, issues, commits or browser code.
+Consumer subscriptions are not automatically API credits. OpenAI, Anthropic and Google API usage may be billed separately by each provider.
 
-## Run locally
+## Start locally
 
-```bash
-cp .env.example .env
-# Add one or more API keys to .env
-npm install
-npm run dev
-```
+1. Copy `.env.example` to `.env`.
+2. Generate an encryption key and put it in `RELAYAI_MASTER_KEY`:
 
-The server listens on `127.0.0.1:8787` by default. Keep it local until authentication, rate limiting, credential isolation and production deployment controls are implemented.
+   ```bash
+   openssl rand -base64 32
+   ```
 
-## API
+3. Install and start:
 
-- `GET /health` — health and configured-provider status.
-- `GET /v1/providers` — provider readiness and default model names.
-- `POST /v1/debates` — run a bounded multi-model debate.
+   ```bash
+   npm install
+   npm run dev
+   ```
 
-Example:
+4. Open `http://127.0.0.1:8787`, create an account, then connect provider API keys in Settings.
 
-```json
-{
-  "prompt": "Propose a low-cost way to validate a new productivity app.",
-  "providers": ["openai", "anthropic", "google"],
-  "rounds": 1
-}
-```
+The encryption key is essential. Back it up securely. If it is lost, stored provider credentials cannot be decrypted. Never commit `.env`, the SQLite database, or API keys.
 
-The debate runner first asks each selected model independently. It then gives each model the anonymized shared transcript and asks it to critique and improve the combined proposal. Set `rounds` to 0 for independent answers only. Maximum: 2 review rounds.
+## What is stored
 
-## Architecture
+- Account email and a salted scrypt password hash.
+- Opaque session-token hashes (not raw session tokens).
+- Provider API keys encrypted at rest using AES-256-GCM.
+- Project prompts, model replies and debate history in SQLite.
 
-```
-HTTP API
-  └── Debate orchestrator
-       ├── OpenAI Responses adapter
-       ├── Anthropic Messages adapter
-       └── Google Gemini adapter
-             ↓
-       bounded shared transcript
-```
+Project memory is scoped to the owning account and project. The MVP does not send one user's project context to another user. Do not submit sensitive personal data or confidential documents until a full privacy/security review is complete.
 
-Provider adapters are deliberately isolated behind one interface so new models and official authorization methods can be added without changing orchestration logic.
+## Provider connection methods
 
-## Account connection roadmap
+**Available now:** users enter their own developer API keys through the authenticated settings page. Keys are sent only to this server and encrypted before being stored. The browser never receives saved keys back.
 
-1. **API credentials:** initial MVP uses server-side environment variables only.
-2. **OpenAI account authorization:** evaluate the official Sign in with ChatGPT flow and eligible Responses API scopes. Identity-only sign-in does not grant access to conversations or API resources.
-3. **Anthropic and Google:** add only documented OAuth/authorization methods and scopes supported for the intended application type.
-4. **Credential vault:** per-user encryption, revocation, audit trail and strict tenant isolation before multi-user launch.
+**OAuth/account-based connections are not all interchangeable:**
 
-Do not use browser scraping, session-cookie collection, password collection or unofficial access to consumer chat accounts.
+- OpenAI documents Sign in with ChatGPT and separate scopes for eligible Responses API usage. It requires the appropriate client registration/flow and does not grant access to private ChatGPT conversations.
+- Anthropic documents API keys and a beta Claude Platform OAuth flow that requires an app registration and an identity-provider-signed client assertion.
+- Gemini developer API supports API keys; production Google Cloud workloads can use Application Default Credentials. A Google consumer sign-in alone does not grant Gemini API access.
 
-## Safety and cost controls
+These provider-specific OAuth/identity flows are not enabled in this MVP. Do not collect consumer passwords, browser cookies or session tokens.
 
-- Maximum 3 providers per run.
-- Maximum 2 review rounds.
-- Per-provider timeout and output token cap.
-- No autonomous external actions in this MVP.
-- No infinite agent loops: the run has a fixed number of rounds.
-- Never expose provider keys to the client.
+## API routes
 
-Before public deployment, add user authentication, per-user encrypted credentials, request quotas, abuse prevention, billing controls, persistent storage, observability and privacy/deletion workflows.
+- `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`
+- `GET /api/me`
+- `GET /api/providers`, `POST /api/providers`, `DELETE /api/providers/:provider`
+- `GET /api/projects`, `POST /api/projects`
+- `GET /api/projects/:id/history`
+- `POST /api/debates`
+- `GET /health`
+
+## Current safety boundaries
+
+- Server binds only to loopback; attempts to bind publicly are rejected.
+- At most three providers and two review rounds per debate.
+- Provider calls have a timeout and output token cap.
+- The model cannot execute external actions or publish content.
+- Same-origin checks and HttpOnly/SameSite session cookies.
+- Login/register rate limiting and request-body limits.
+
+## Not production-ready yet
+
+Before public launch, RELAYAI still needs an independent security review, HTTPS reverse-proxy and secure-cookie configuration, stronger distributed rate limiting, email verification, password reset, account deletion/export, retention controls, abuse monitoring, billing/quotas, backups, operational monitoring and provider OAuth app approvals. The current local server intentionally refuses public network binding.
 
 ## Development
 
 ```bash
 npm run typecheck
+npm run build
 npm test
 ```
 
-## License
-
-Not yet selected. Add a license before accepting external contributions or distributing the software.

@@ -21,32 +21,23 @@ export class ProviderError extends Error {
   }
 }
 
-function requiredConfig(name: string): string {
-  const value = process.env[name]?.trim();
-  if (!value) throw new Error(`Missing ${name}`);
-  return value;
-}
-
-export function configuredProviders(): ProviderName[] {
-  const result: ProviderName[] = [];
-  if (process.env.OPENAI_API_KEY?.trim()) result.push("openai");
-  if (process.env.ANTHROPIC_API_KEY?.trim()) result.push("anthropic");
-  if (process.env.GEMINI_API_KEY?.trim()) result.push("google");
-  return result;
-}
-
-export function providerConfig(provider: ProviderName): ProviderConfig {
+export function providerConfig(provider: ProviderName, userApiKey?: string): ProviderConfig {
+  const envKey = provider === "openai" ? process.env.OPENAI_API_KEY
+    : provider === "anthropic" ? process.env.ANTHROPIC_API_KEY : process.env.GEMINI_API_KEY;
+  const apiKey = userApiKey?.trim() || envKey?.trim();
+  if (!apiKey) throw new ProviderError(provider, "Connect an API key in your RELAYAI settings.");
   const common = {
-    timeoutMs: Math.max(1000, Number(process.env.PROVIDER_TIMEOUT_MS) || 45000),
+    apiKey,
+    timeoutMs: Math.max(1000, Math.min(90000, Number(process.env.PROVIDER_TIMEOUT_MS) || 45000)),
     maxOutputTokens: Math.min(4000, Math.max(128, Number(process.env.MAX_OUTPUT_TOKENS) || 1200))
   };
   switch (provider) {
     case "openai":
-      return { ...common, apiKey: requiredConfig("OPENAI_API_KEY"), model: process.env.OPENAI_MODEL || "gpt-6.2-sol" };
+      return { ...common, model: process.env.OPENAI_MODEL || "gpt-6.3-astra" };
     case "anthropic":
-      return { ...common, apiKey: requiredConfig("ANTHROPIC_API_KEY"), model: process.env.ANTHROPIC_MODEL || "claude-sonnet-5-6" };
+      return { ...common, model: process.env.ANTHROPIC_MODEL || "claude-opus-5-5" };
     case "google":
-      return { ...common, apiKey: requiredConfig("GEMINI_API_KEY"), model: process.env.GEMINI_MODEL || "gemini-3.8-flash" };
+      return { ...common, model: process.env.GEMINI_MODEL || "gemini-3.8-flash" };
   }
 }
 
@@ -70,8 +61,8 @@ async function requestJson(url: string, init: RequestInit, provider: ProviderNam
   }
 }
 
-export async function askProvider(provider: ProviderName, prompt: string): Promise<ProviderReply> {
-  const config = providerConfig(provider);
+export async function askProvider(provider: ProviderName, prompt: string, userApiKey?: string): Promise<ProviderReply> {
+  const config = providerConfig(provider, userApiKey);
   const started = Date.now();
   let text: string;
 
@@ -79,7 +70,7 @@ export async function askProvider(provider: ProviderName, prompt: string): Promi
     const body = await requestJson("https://api.openai.com/v1/responses", {
       method: "POST",
       headers: { Authorization: `Bearer ${config.apiKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ model: config.model, input: prompt, max_output_tokens: config.maxOutputTokens })
+      body: JSON.stringify({ model: config.model, input: prompt, max_output_tokens: config.maxOutputTokens, store: false })
     }, provider, config.timeoutMs);
     text = (body.output ?? []).flatMap((item: any) => item.content ?? [])
       .filter((part: any) => part.type === "output_text")
@@ -93,10 +84,10 @@ export async function askProvider(provider: ProviderName, prompt: string): Promi
     text = (body.content ?? []).filter((part: any) => part.type === "text").map((part: any) => part.text).join("\n");
   } else {
     const body = await requestJson(
-      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(config.model)}:generateContent?key=${encodeURIComponent(config.apiKey)}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(config.model)}:generateContent`,
       {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "x-goog-api-key": config.apiKey },
         body: JSON.stringify({
           contents: [{ role: "user", parts: [{ text: prompt }] }],
           generationConfig: { maxOutputTokens: config.maxOutputTokens }
