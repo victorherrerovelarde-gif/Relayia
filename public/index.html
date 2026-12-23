@@ -1,43 +1,91 @@
 <!doctype html>
 <html lang="es">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#111114"><title>RELAYAI — AI collaboration</title>
-  <style>
-    :root{color-scheme:dark;font-family:Inter,ui-sans-serif,system-ui,sans-serif;background:#101014;color:#f5f5f7}
-    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#39202a 0,transparent 55%),#101014}
-    main{max-width:980px;margin:auto;padding:36px 20px 70px}.brand{display:flex;align-items:center;gap:12px;margin-bottom:44px}
-    .mark{width:38px;height:38px;border:2px solid #f04455;border-radius:12px;display:grid;place-items:center;color:#ff5364;font-weight:900}
-    h1{font-size:19px;letter-spacing:.16em;margin:0}.sub{color:#9999a4;font-size:12px;letter-spacing:.12em;margin-top:4px}
-    .hero{margin-bottom:28px}.eyebrow{color:#ff6877;font-size:12px;letter-spacing:.15em;font-weight:700}
-    h2{font-size:clamp(30px,5vw,48px);line-height:1.04;max-width:650px;margin:12px 0}
-    p{color:#a7a7b2;line-height:1.6}.panel{background:#19191f;border:1px solid #303039;border-radius:18px;padding:22px;margin-top:18px}
-    label{display:block;font-size:13px;font-weight:650;margin-bottom:10px}textarea{width:100%;min-height:120px;resize:vertical;background:#101015;border:1px solid #383842;border-radius:12px;color:#fff;padding:14px;font:inherit;line-height:1.5}
-    .providers{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}.provider{border:1px solid #41414b;border-radius:999px;padding:9px 13px;color:#ddd;display:flex;gap:8px;align-items:center;font-size:13px}
-    .provider input{accent-color:#f04455}.provider small{color:#8e8e99}.controls{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-    select{background:#101015;color:#eee;border:1px solid #41414b;border-radius:9px;padding:10px}
-    button{border:0;border-radius:10px;padding:12px 18px;background:#ed4054;color:white;font-weight:750;cursor:pointer}
-    button:disabled{opacity:.5;cursor:wait}.status{font-size:13px;color:#a6a6b0}.results{display:grid;gap:12px;margin-top:18px}
-    .reply{background:#141419;border:1px solid #34343e;border-radius:12px;padding:16px}.replyhead{display:flex;justify-content:space-between;color:#ff8792;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em}.reply pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;color:#e8e8ed;line-height:1.6;margin:12px 0 0}
-    .error{color:#ff929d}.footer{font-size:12px;color:#777782;margin-top:24px}
-    @media(max-width:600px){main{padding:24px 14px 50px}.panel{padding:16px}}
-  </style>
-</head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#111114">
+<title>RELAYAI — Collaborative AI Workspace</title>
+<style>
+:root{color-scheme:dark;font-family:Inter,ui-sans-serif,system-ui,sans-serif;background:#101014;color:#f5f5f7}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#39202a 0,transparent 55%),#101014}
+main{max-width:1020px;margin:auto;padding:30px 18px 70px}.brand{display:flex;align-items:center;gap:12px;margin-bottom:38px}.mark{width:38px;height:38px;border:2px solid #f04455;border-radius:12px;display:grid;place-items:center;color:#ff5364;font-weight:900}
+h1{font-size:19px;letter-spacing:.16em;margin:0}.sub{color:#9999a4;font-size:11px;letter-spacing:.12em;margin-top:4px}
+.hero{margin-bottom:26px}.eyebrow{color:#ff6877;font-size:12px;letter-spacing:.15em;font-weight:700}h2{font-size:clamp(29px,5vw,46px);line-height:1.04;max-width:680px;margin:12px 0}
+p{color:#aaaab4;line-height:1.6}.panel{background:#19191f;border:1px solid #303039;border-radius:17px;padding:20px;margin-top:16px}
+.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.between{justify-content:space-between}.muted{color:#90909b;font-size:13px}
+label{display:block;font-size:13px;font-weight:650;margin-bottom:8px}input,textarea,select{width:100%;background:#101015;border:1px solid #383842;border-radius:10px;color:#fff;padding:12px;font:inherit}
+textarea{min-height:115px;resize:vertical;line-height:1.5}.field{margin:12px 0}.field.small{max-width:260px}
+button{border:0;border-radius:10px;padding:11px 16px;background:#ed4054;color:white;font-weight:750;cursor:pointer}
+button.secondary{background:#303039;color:#eee}button:disabled{opacity:.5;cursor:wait}.status{font-size:13px;color:#aaaab4}.danger{color:#ff8995}
+.providers{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:14px 0}
+.provider{background:#141419;border:1px solid #373740;border-radius:12px;padding:12px}.provider strong{display:block;margin-bottom:5px}.provider small{color:#92929d}
+.tabs{display:flex;gap:8px;margin:12px 0}.tabs button{background:#292930}.tabs button.active{background:#ed4054}
+.reply{background:#141419;border:1px solid #34343e;border-radius:12px;padding:15px}.replyhead{display:flex;justify-content:space-between;gap:12px;color:#ff8792;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.reply pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;color:#e8e8ed;line-height:1.6;margin:11px 0 0}
+.results{display:grid;gap:11px;margin-top:16px}.hidden{display:none!important}.footer{font-size:12px;color:#777782;margin-top:22px;line-height:1.6}
+@media(max-width:600px){main{padding:22px 13px 50px}.panel{padding:15px}.field.small{max-width:none}}
+</style></head>
 <body><main>
-  <header class="brand"><div class="mark">R</div><div><h1>RELAYAI</h1><div class="sub">THE COLLABORATIVE AI WORKSPACE</div></div></header>
-  <section class="hero"><div class="eyebrow">MULTI-MODEL THINKING</div><h2>Una idea. Varios cerebros. Un mejor plan.</h2><p>Reúne distintos modelos, compara sus respuestas y deja que revisen el trabajo de los demás.</p></section>
-  <section class="panel">
-    <label for="prompt">¿En qué quieres que trabaje tu equipo de IAs?</label>
-    <textarea id="prompt" maxlength="4000" placeholder="Ej.: Diseñad un plan para validar una nueva aplicación con un presupuesto pequeño..."></textarea>
-    <div id="providers" class="providers"><span class="status">Comprobando proveedores…</span></div>
-    <div class="controls"><label for="rounds" style="margin:0">Rondas de revisión</label><select id="rounds"><option value="0">0 — respuestas independientes</option><option value="1" selected>1 — revisión cruzada</option><option value="2">2 — debate profundo</option></select><button id="run">Iniciar colaboración</button><span id="status" class="status" role="status"></span></div>
-  </section>
-  <section id="results" class="results" aria-live="polite"></section>
-  <div class="footer">MVP local. Las llamadas a modelos pueden generar costes en las cuentas API configuradas. No publiques este servidor: todavía no incluye cuentas, autenticación ni separación de usuarios.</div>
+<header class="brand"><div class="mark">R</div><div><h1>RELAYAI</h1><div class="sub">THE COLLABORATIVE AI WORKSPACE</div></div></header>
+<section class="hero"><div class="eyebrow">MULTI-MODEL THINKING</div><h2>Una idea. Varios cerebros. Un mejor plan.</h2><p>Conecta tus proveedores de IA, crea proyectos y deja que los modelos revisen el trabajo de los demás. Cada proyecto conserva su propio historial.</p></section>
+
+<section id="auth" class="panel">
+<h3 id="authTitle">Entra en tu espacio de trabajo</h3>
+<div class="tabs"><button id="loginTab" class="active" type="button">Iniciar sesión</button><button id="registerTab" class="secondary" type="button">Crear cuenta</button></div>
+<form id="authForm">
+<div class="field"><label for="email">Correo electrónico</label><input id="email" type="email" autocomplete="email" required maxlength="254"></div>
+<div class="field"><label for="password">Contraseña (mínimo 12 caracteres)</label><input id="password" type="password" autocomplete="current-password" required minlength="12" maxlength="200"></div>
+<button id="authSubmit" type="submit">Entrar</button> <span id="authStatus" class="status" role="status"></span>
+</form>
+</section>
+
+<section id="workspace" class="hidden">
+<section class="panel">
+<div class="row between"><div><strong>Tu espacio de trabajo</strong><div id="userEmail" class="muted"></div></div><button id="logout" class="secondary" type="button">Cerrar sesión</button></div>
+</section>
+<section class="panel">
+<div class="row between"><div><strong>Conecta tus proveedores</strong><div class="muted">Tus claves se cifran en el servidor y no vuelven a mostrarse.</div></div></div>
+<div id="providerCards" class="providers"></div>
+<div class="row">
+<select id="providerChoice" class="field small" aria-label="Proveedor"><option value="openai">OpenAI</option><option value="anthropic">Anthropic / Claude</option><option value="google">Google / Gemini</option></select>
+<input id="apiKey" type="password" autocomplete="off" placeholder="Pega aquí tu clave API" style="flex:1;min-width:210px">
+<button id="saveKey" type="button">Guardar clave</button>
+</div><div id="providerStatus" class="status" role="status"></div>
+<p class="muted">Las suscripciones ChatGPT, Claude y Gemini no incluyen necesariamente créditos API. Consulta el coste de cada proveedor antes de ejecutar debates. Nunca compartas tus claves en el chat.</p>
+</section>
+<section class="panel">
+<div class="row between"><strong>Proyectos</strong><button id="newProject" class="secondary" type="button">+ Nuevo proyecto</button></div>
+<div class="field"><label for="projectChoice">Proyecto activo</label><select id="projectChoice"></select></div>
+</section>
+<section class="panel">
+<label for="prompt">¿En qué quieres que trabaje tu equipo de IAs?</label>
+<textarea id="prompt" maxlength="4000" placeholder="Ej.: Analizad esta idea de negocio, encontrad riesgos y elaborad un plan de validación..."></textarea>
+<div class="row" style="margin-top:14px">
+<div class="field small"><label for="rounds">Rondas de revisión</label><select id="rounds"><option value="0">0 — respuestas independientes</option><option value="1" selected>1 — revisión cruzada</option><option value="2">2 — debate profundo</option></select></div>
+<button id="run" type="button">Iniciar colaboración</button><span id="runStatus" class="status" role="status"></span>
+</div>
+</section>
+<section class="panel"><div class="row between"><strong>Actividad del proyecto</strong><button id="refreshHistory" class="secondary" type="button">Actualizar</button></div><div id="history" class="results"><span class="muted">Todavía no hay debates guardados.</span></div></section>
+<section id="results" class="results" aria-live="polite"></section>
+</section>
+<div class="footer">RELAYAI 2.1 · Prototipo local. El servidor no admite conexiones públicas. Las respuestas de IA pueden contener errores: comprueba las decisiones importantes. Los debates consumen créditos de tus proveedores.</div>
 </main>
 <script>
-const providersEl=document.querySelector("#providers"),statusEl=document.querySelector("#status"),resultsEl=document.querySelector("#results"),runBtn=document.querySelector("#run");
-async function loadProviders(){try{const r=await fetch("/v1/providers");const d=await r.json();providersEl.innerHTML="";for(const p of d.providers){const label=document.createElement("label");label.className="provider";const input=document.createElement("input");input.type="checkbox";input.value=p.id;input.checked=p.ready;input.disabled=!p.ready;const name=document.createElement("span");name.textContent=p.id==="google"?"Gemini":p.id==="anthropic"?"Claude":"ChatGPT / OpenAI";const small=document.createElement("small");small.textContent=p.ready?"listo":"sin configurar";label.append(input,name,small);providersEl.append(label)}}catch{providersEl.textContent="No se pudo consultar el servidor."}}
-runBtn.addEventListener("click",async()=>{const prompt=document.querySelector("#prompt").value.trim();const selected=[...providersEl.querySelectorAll("input:checked")].map(x=>x.value);if(!prompt){statusEl.textContent="Escribe primero un objetivo.";return}if(!selected.length){statusEl.textContent="Configura y selecciona al menos un proveedor.";return}runBtn.disabled=true;statusEl.textContent="Las IAs están trabajando…";resultsEl.replaceChildren();try{const r=await fetch("/v1/debates",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt,providers:selected,rounds:Number(document.querySelector("#rounds").value)})});const data=await r.json();if(!r.ok)throw new Error(data.error||"Error al iniciar el debate");for(const round of data.transcript){const heading=document.createElement("p");heading.textContent=(round.phase==="initial"?"RESPUESTAS INICIALES":"REVISIÓN CRUZADA")+" · RONDA "+round.round;resultsEl.append(heading);for(const reply of round.replies){const card=document.createElement("article");card.className="reply";const head=document.createElement("div");head.className="replyhead";const who=document.createElement("span");who.textContent=reply.provider+" · "+reply.model;const time=document.createElement("span");time.textContent=reply.durationMs+" ms";const text=document.createElement("pre");text.textContent=reply.text;head.append(who,time);card.append(head,text);resultsEl.append(card)}for(const error of round.errors){const p=document.createElement("p");p.className="error";p.textContent=error.provider+": "+error.message;resultsEl.append(p)}}statusEl.textContent="Colaboración terminada."}catch(e){statusEl.textContent=e.message||"Error inesperado"}finally{runBtn.disabled=false}});
-loadProviders();
+const $=s=>document.querySelector(s);
+let registerMode=false, currentUser=null, projects=[];
+function showAuth(){ $("#auth").classList.remove("hidden");$("#workspace").classList.add("hidden");}
+function showWorkspace(){ $("#auth").classList.add("hidden");$("#workspace").classList.remove("hidden");$("#userEmail").textContent=currentUser.email; }
+async function api(path,options={}){const response=await fetch(path,{credentials:"same-origin",...options,headers:{"Content-Type":"application/json",...(options.headers||{})}});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"Ha ocurrido un error");return data;}
+function setAuthMode(register){registerMode=register;$("#authTitle").textContent=register?"Crea tu cuenta RELAYAI":"Entra en tu espacio de trabajo";$("#authSubmit").textContent=register?"Crear cuenta":"Entrar";$("#loginTab").className=register?"secondary":"active";$("#registerTab").className=register?"active":"secondary";$("#password").autocomplete=register?"new-password":"current-password";$("#authStatus").textContent="";}
+$("#loginTab").onclick=()=>setAuthMode(false);$("#registerTab").onclick=()=>setAuthMode(true);
+$("#authForm").addEventListener("submit",async e=>{e.preventDefault();$("#authSubmit").disabled=true;$("#authStatus").textContent="Conectando…";try{const data=await api(registerMode?"/api/auth/register":"/api/auth/login",{method:"POST",body:JSON.stringify({email:$("#email").value,password:$("#password").value})});currentUser=data.user;$("#password").value="";showWorkspace();await refreshWorkspace();}catch(err){$("#authStatus").textContent=err.message;}finally{$("#authSubmit").disabled=false;}});
+$("#logout").onclick=async()=>{try{await api("/api/auth/logout",{method:"POST",body:"{}"});}finally{currentUser=null;showAuth();}};
+async function refreshProviders(){const data=await api("/api/providers");const labels={openai:"OpenAI",anthropic:"Claude",google:"Gemini"};$("#providerCards").replaceChildren();for(const p of data.providers){const card=document.createElement("div");card.className="provider";const name=document.createElement("strong");name.textContent=labels[p.id];const state=document.createElement("small");state.textContent=p.connected?"Conectado · clave cifrada":"Sin conectar";card.append(name,state);if(p.connected){const remove=document.createElement("button");remove.className="secondary";remove.style.marginTop="10px";remove.textContent="Desconectar";remove.onclick=async()=>{try{await api("/api/providers/"+p.id,{method:"DELETE"});await refreshProviders();}catch(e){$("#providerStatus").textContent=e.message;}};card.append(remove);}$("#providerCards").append(card);}}
+$("#saveKey").onclick=async()=>{const apiKey=$("#apiKey").value.trim();if(!apiKey){$("#providerStatus").textContent="Introduce una clave API.";return;}$("#saveKey").disabled=true;try{await api("/api/providers",{method:"POST",body:JSON.stringify({provider:$("#providerChoice").value,apiKey})});$("#apiKey").value="";$("#providerStatus").textContent="Clave guardada y cifrada.";await refreshProviders();}catch(e){$("#providerStatus").textContent=e.message;}finally{$("#saveKey").disabled=false;}};
+async function refreshProjects(){const data=await api("/api/projects");projects=data.projects;const select=$("#projectChoice");select.replaceChildren();for(const project of projects){const option=document.createElement("option");option.value=project.id;option.textContent=project.name;select.append(option);}if(projects.length)await refreshHistory();}
+$("#newProject").onclick=async()=>{const name=prompt("Nombre del nuevo proyecto:");if(!name)return;try{const data=await api("/api/projects",{method:"POST",body:JSON.stringify({name})});await refreshProjects();$("#projectChoice").value=data.project.id;}catch(e){$("#runStatus").textContent=e.message;}};
+async function refreshHistory(){const id=$("#projectChoice").value;if(!id)return;try{const data=await api("/api/projects/"+id+"/history");const box=$("#history");box.replaceChildren();if(!data.debates.length){const empty=document.createElement("span");empty.className="muted";empty.textContent="Todavía no hay debates en este proyecto.";box.append(empty);return;}for(const item of data.debates){const card=document.createElement("article");card.className="reply";const title=document.createElement("strong");title.textContent=item.prompt;const meta=document.createElement("div");meta.className="muted";meta.textContent=new Date(item.createdAt).toLocaleString();card.append(title,meta);card.onclick=()=>renderTranscript(item.transcript);card.style.cursor="pointer";box.append(card);}}catch(e){$("#history").textContent=e.message;}}
+$("#refreshHistory").onclick=refreshHistory;$("#projectChoice").onchange=refreshHistory;
+function renderTranscript(data){const box=$("#results");box.replaceChildren();for(const round of data.transcript||[]){const heading=document.createElement("p");heading.textContent=(round.phase==="initial"?"RESPUESTAS INICIALES":"REVISIÓN CRUZADA")+" · RONDA "+round.round;box.append(heading);for(const reply of round.replies||[]){const card=document.createElement("article");card.className="reply";const head=document.createElement("div");head.className="replyhead";const who=document.createElement("span");who.textContent=reply.provider+" · "+reply.model;const time=document.createElement("span");time.textContent=reply.durationMs+" ms";const text=document.createElement("pre");text.textContent=reply.text;head.append(who,time);card.append(head,text);box.append(card);}for(const error of round.errors||[]){const p=document.createElement("p");p.className="danger";p.textContent=error.provider+": "+error.message;box.append(p);}}}
+$("#run").onclick=async()=>{const promptText=$("#prompt").value.trim();const selected=[...$("#providerCards").children].filter((card,i)=>false);const status=$("#runStatus");if(!promptText){status.textContent="Escribe primero un objetivo.";return;}try{const connected=(await api("/api/providers")).providers.filter(p=>p.connected).map(p=>p.id);if(!connected.length){status.textContent="Conecta al menos un proveedor.";return;}$("#run").disabled=true;status.textContent="Las IAs están trabajando…";const data=await api("/api/debates",{method:"POST",body:JSON.stringify({prompt:promptText,providers:connected,rounds:Number($("#rounds").value),projectId:$("#projectChoice").value})});renderTranscript(data);status.textContent="Debate guardado en la memoria del proyecto.";await refreshHistory();}catch(e){status.textContent=e.message;}finally{$("#run").disabled=false;}};
+async function refreshWorkspace(){await Promise.all([refreshProviders(),refreshProjects()]);}
+(async()=>{try{const data=await api("/api/me");if(data.user){currentUser=data.user;showWorkspace();await refreshWorkspace();}else showAuth();}catch{showAuth();}})();
 </script></body></html>
