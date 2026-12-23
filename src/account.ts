@@ -71,7 +71,7 @@ export function getProject(userId: string, projectId: string) {
 }
 
 export function getProjectMemory(userId: string, projectId: string, limit = 16) {
-  return db.prepare("SELECT role,content,created_at AS createdAt FROM memories WHERE user_id=? AND project_id=? ORDER BY created_at DESC LIMIT ?")
+  return db.prepare("SELECT role,content,created_at AS createdAt FROM memories WHERE user_id=? AND project_id=? ORDER BY created_at DESC, rowid DESC LIMIT ?")
     .all(userId,projectId,Math.min(30,Math.max(1,limit))).reverse() as Array<{role:string;content:string;createdAt:string}>;
 }
 
